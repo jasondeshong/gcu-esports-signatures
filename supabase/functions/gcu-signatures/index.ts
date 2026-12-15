@@ -70,6 +70,17 @@ function decodePng(b64: unknown): { bytes: Uint8Array; width: number; height: nu
   return { bytes, width, height };
 }
 
+// "<Team> <Gamertag>", minus characters that file systems and SharePoint links refuse.
+function fileStem(team: string, tag: string): string {
+  return (team + " " + tag).replace(/[\\/:*?"<>|'\u0000-\u001f]/g, "").replace(/\s+/g, " ").replace(/[. ]+$/, "").trim() || "Signature";
+}
+
+function xml(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const PUBLIC_BASE = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "") + "/functions/v1/gcu-signatures";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req: Request) => {
@@ -107,6 +118,38 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, id: row.id, created_at: row.created_at });
     }
 
+    // Feed for the SharePoint hand-off: a private address that lists new signatures and serves each PNG.
+    if (req.method === "GET" && path.startsWith("/feed/")) {
+      const parts = path.split("/"); // ["", "feed", key, ("png", "<id>.png")]
+      const want = await getSetting("feed_key");
+      const got = parts[2] || "";
+      if (!want || got.length < 20 || got !== want) return json({ error: "Not found." }, 404);
+      if (parts.length === 3) {
+        const rows = await sql`
+          select id, first_name, last_name, gamertag, team, created_at
+          from gcu_signatures.submissions order by created_at desc limit 200`;
+        const items = rows.map((r) =>
+          "<item><title>" + xml(fileStem(r.team, r.gamertag)) + "</title>" +
+          "<link>" + xml(PUBLIC_BASE + "/feed/" + want + "/png/" + r.id + ".png") + "</link>" +
+          '<guid isPermaLink="false">' + r.id + "</guid>" +
+          "<pubDate>" + new Date(r.created_at).toUTCString() + "</pubDate>" +
+          "<description>" + xml(r.first_name + " " + r.last_name + ", " + r.gamertag + ", " + r.team) + "</description></item>"
+        ).join("");
+        const body = '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>' +
+          "<title>GCU Esports trading card signatures</title><link>" + xml(PUBLIC_BASE) + "</link>" +
+          "<description>New signatures, newest first</description>" + items + "</channel></rss>";
+        return new Response(body, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+      if (parts.length === 5 && parts[3] === "png") {
+        const id = parts[4].replace(/\.png$/i, "");
+        if (!UUID.test(id)) return json({ error: "Not found." }, 404);
+        const rows = await sql`select png from gcu_signatures.submissions where id = ${id}`;
+        if (!rows.length) return json({ error: "Not found." }, 404);
+        return new Response(rows[0].png, { headers: { "Content-Type": "image/png", "Cache-Control": "no-store" } });
+      }
+      return json({ error: "Not found." }, 404);
+    }
+
     // First-time setup: creates the private staff key. Works once.
     if (req.method === "POST" && path === "/staff/claim") {
       const key = newKey();
@@ -124,7 +167,37 @@ Deno.serve(async (req: Request) => {
         const rows = await sql`
           select id, first_name, last_name, gamertag, team, png_width, png_height, octet_length(png) as bytes, created_at
           from gcu_signatures.submissions order by created_at desc`;
-        return json({ entries: rows });
+        const roster = await sql`
+          select id, team, first_name, last_name, gamertag, signed_elsewhere
+          from gcu_signatures.roster order by team, sort, created_at`;
+        return json({ entries: rows, roster });
+      }
+
+      // The team lists behind "still to sign".
+      if (req.method === "POST" && path === "/staff/roster/add") {
+        const body = await req.json().catch(() => ({}));
+        const first = clean(body.first_name, 40), last = clean(body.last_name, 40), tag = clean(body.gamertag, 32);
+        const team = typeof body.team === "string" ? body.team : "";
+        if (!TEAMS.includes(team)) return json({ error: "Choose a team." }, 400);
+        if (!first && !tag) return json({ error: "Add a first name or a gamertag." }, 400);
+        const [n] = await sql`select count(*)::int as n from gcu_signatures.roster`;
+        if (n.n >= 500) return json({ error: "The list is full." }, 400);
+        await sql`
+          insert into gcu_signatures.roster (team, first_name, last_name, gamertag, sort)
+          values (${team}, ${first}, ${last}, ${tag}, 1000)`;
+        return json({ ok: true });
+      }
+      if (req.method === "POST" && path === "/staff/roster/remove") {
+        const body = await req.json().catch(() => ({}));
+        if (!UUID.test(body.id || "")) return json({ error: "Not found." }, 404);
+        await sql`delete from gcu_signatures.roster where id = ${body.id}`;
+        return json({ ok: true });
+      }
+      if (req.method === "POST" && path === "/staff/roster/mark") {
+        const body = await req.json().catch(() => ({}));
+        if (!UUID.test(body.id || "")) return json({ error: "Not found." }, 404);
+        await sql`update gcu_signatures.roster set signed_elsewhere = ${body.signed_elsewhere === true} where id = ${body.id}`;
+        return json({ ok: true });
       }
 
       if (req.method === "GET" && path.startsWith("/staff/png/")) {
@@ -146,7 +219,7 @@ Deno.serve(async (req: Request) => {
       if (req.method === "POST" && path === "/staff/reset") {
         const key = newKey();
         await sql`update gcu_signatures.settings set value = ${await sha256(key)}, updated_at = now() where key = 'staff_key_hash'`;
-        return json({ key });
+        return json({ ok: true, key });
       }
     }
 

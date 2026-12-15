@@ -25,3 +25,17 @@ create table if not exists gcu_signatures.settings (
 alter table gcu_signatures.submissions enable row level security;
 alter table gcu_signatures.settings enable row level security;
 revoke all on all tables in schema gcu_signatures from public, anon, authenticated;
+
+-- Team lists behind the staff page's "still to sign" view. Started from the players in the card checklist, Dec 15 2026.
+create table if not exists gcu_signatures.roster (
+  id uuid primary key default gen_random_uuid(),
+  team text not null,
+  first_name text not null default '',
+  last_name text not null default '',
+  gamertag text not null default '',
+  signed_elsewhere boolean not null default false,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table gcu_signatures.roster enable row level security;
+revoke all on gcu_signatures.roster from public, anon, authenticated;

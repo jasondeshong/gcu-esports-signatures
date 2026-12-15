@@ -206,3 +206,15 @@ figure { margin: 0; }
   .two { grid-template-columns: 1fr; gap: 0; }
   .previewrow { grid-template-columns: 1fr; justify-items: center; text-align: center; }
 }
+
+/* staff: who still has to sign */
+.team h3.sub { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--grey); margin: 16px 0 2px; }
+.team h3.sub.miss { color: var(--purple); }
+.rline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rline .who b { font-size: 16px; }
+.rline .who span { font-size: 14px; color: var(--grey); margin-left: 8px; }
+.rline .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.addp { margin-top: 12px; }
+.addp summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--purple); }
+.addrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.addrow input { flex: 1 1 130px; min-width: 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 8px; font: inherit; }
