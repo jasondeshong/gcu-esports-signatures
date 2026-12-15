@@ -242,13 +242,14 @@
     acts.appendChild(mark);
     if (!paper) {
       var rm = el("button", "btn ghost sm", "Take off list"); rm.type = "button";
-      var timer = 0;
+      var timer = 0, armedAt = 0;
       rm.addEventListener("click", function () {
         if (!rm.classList.contains("armed")) {
-          rm.classList.add("armed"); rm.textContent = "Tap again to take off";
-          timer = setTimeout(function () { rm.classList.remove("armed"); rm.textContent = "Take off list"; }, 4000);
+          rm.classList.add("armed"); rm.textContent = "Tap again to take off"; armedAt = Date.now();
+          timer = setTimeout(function () { rm.classList.remove("armed"); rm.textContent = "Take off list"; }, 8000);
           return;
         }
+        if (Date.now() - armedAt < 600) return;
         clearTimeout(timer);
         rosterCall("/staff/roster/remove", { id: r.id }, rm);
       });
@@ -293,13 +294,14 @@
       getBlob(e.id).then(function (bl) { saveBlob(bl, e.file); }).catch(function () { msg($("dashErr"), "Couldn't download that signature. Try again."); });
     });
     var rm = el("button", "btn danger sm", "Remove"); rm.type = "button";
-    var timer = 0;
+    var timer = 0, armedAt = 0;
     rm.addEventListener("click", function () {
       if (!rm.classList.contains("armed")) {
-        rm.classList.add("armed"); rm.textContent = "Tap again to remove";
-        timer = setTimeout(function () { rm.classList.remove("armed"); rm.textContent = "Remove"; }, 4000);
+        rm.classList.add("armed"); rm.textContent = "Tap again to remove"; armedAt = Date.now();
+        timer = setTimeout(function () { rm.classList.remove("armed"); rm.textContent = "Remove"; }, 8000);
         return;
       }
+      if (Date.now() - armedAt < 600) return;
       clearTimeout(timer); rm.disabled = true;
       api("/staff/delete", { method: "POST", body: { id: e.id } }).then(function () {
         delete blobs[e.id]; return load(false);
@@ -450,13 +452,14 @@
   });
   $("feedCopy").addEventListener("click", function () { copy($("feedLink").value, $("feedCopy")); });
 
-  var resetBtn = $("reset"), resetTimer = 0;
+  var resetBtn = $("reset"), resetTimer = 0, resetArmedAt = 0;
   resetBtn.addEventListener("click", function () {
     if (!resetBtn.classList.contains("armed")) {
-      resetBtn.classList.add("armed"); resetBtn.textContent = "Tap again: old link stops working";
-      resetTimer = setTimeout(function () { resetBtn.classList.remove("armed"); resetBtn.textContent = "Reset staff link"; }, 5000);
+      resetBtn.classList.add("armed"); resetBtn.textContent = "Tap again: old link stops working"; resetArmedAt = Date.now();
+      resetTimer = setTimeout(function () { resetBtn.classList.remove("armed"); resetBtn.textContent = "Reset staff link"; }, 8000);
       return;
     }
+    if (Date.now() - resetArmedAt < 600) return;
     clearTimeout(resetTimer); resetBtn.disabled = true;
     api("/staff/reset", { method: "POST", body: {} }).then(function (j) {
       saveKey(j.key);
