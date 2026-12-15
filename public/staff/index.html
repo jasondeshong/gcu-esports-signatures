@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#522398">
+  <title>Staff: GCU Esports trading card signatures</title>
+  <link rel="stylesheet" href="../assets/app.css?v=3">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span>GCU</span>Esports</div>
+    <div class="sub">Signatures: staff page</div>
+  </header>
+
+  <main class="wide">
+    <section class="card" id="loading"><p class="lede" style="margin:0">Loading...</p></section>
+
+    <!-- First-time setup -->
+    <section class="card" id="setup" hidden>
+      <h1>Set up staff access</h1>
+      <p class="lede">This creates a private staff link. Only people with that link can see and download signatures. Students can't sign until this is done.</p>
+      <button class="btn" type="button" id="claim">Set up staff access</button>
+      <div class="msg err" id="setupErr" hidden role="alert"></div>
+    </section>
+
+    <!-- No key on this device -->
+    <section class="card" id="locked" hidden>
+      <h1>Staff link needed</h1>
+      <p class="lede" id="lockedLine">This page opens with the private staff link. Ask Jay for it, then paste it here.</p>
+      <label class="field">Staff link
+        <input id="pasteLink" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the staff link">
+      </label>
+      <button class="btn" type="button" id="useLink">Open</button>
+      <div class="msg err" id="lockedErr" hidden role="alert"></div>
+    </section>
+
+    <!-- Dashboard -->
+    <div id="dash" hidden>
+      <section class="card" id="newLinkCard" hidden>
+        <h1>Save your staff link</h1>
+        <p class="lede">Send this link to Jackson and Raul and bookmark it. Anyone who has it can see and download the signatures, so keep it to staff.</p>
+        <input class="linkbox" id="newLink" type="text" readonly>
+        <div class="row">
+          <button class="btn" type="button" data-copy="staff">Copy staff link</button>
+          <button class="btn ghost" type="button" id="newLinkDone">Got it</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h1>Signatures</h1>
+        <p class="lede" id="updated">&nbsp;</p>
+        <div class="stats" id="stats"></div>
+        <div class="row">
+          <button class="btn" type="button" id="zip">Download everything (.zip)</button>
+          <button class="btn ghost" type="button" id="csv">Download the list (.csv)</button>
+          <button class="btn ghost" type="button" id="reload">Refresh</button>
+        </div>
+        <div class="msg hint" id="work" hidden></div>
+        <div class="msg err" id="dashErr" hidden role="alert"></div>
+        <div id="teams"></div>
+      </section>
+
+      <section class="card">
+        <h2>Share with students</h2>
+        <p class="small">Students open this link on a phone or laptop. No account needed.</p>
+        <input class="linkbox" id="studentLink" type="text" readonly>
+        <button class="btn ghost sm" type="button" data-copy="student">Copy student link</button>
+      </section>
+
+      <section class="card">
+        <h2>Staff access</h2>
+        <p class="small">This device remembers the staff link. To open this page on another device or share it with other staff, copy the staff link. If the link ever gets out, reset it: the old one stops working and you get a new one to share.</p>
+        <div class="row">
+          <button class="btn ghost sm" type="button" data-copy="staff">Copy staff link</button>
+          <button class="btn danger sm" type="button" id="reset">Reset staff link</button>
+        </div>
+        <div class="msg ok" id="accessMsg" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../assets/config.js?v=3"></script>
+  <script src="../assets/staff.js?v=3"></script>
+</body>
+</html>

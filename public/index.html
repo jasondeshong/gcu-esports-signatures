@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#522398">
+  <title>GCU Esports trading card signatures</title>
+  <link rel="preload" href="assets/fonts/mrs-saint-delafield.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/caveat-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/app.css?v=3">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span>GCU</span>Esports</div>
+    <div class="sub">Trading card signatures</div>
+  </header>
+
+  <main>
+    <section class="card" id="closed" hidden>
+      <h1>Not open yet</h1>
+      <p class="lede">This page isn't taking signatures yet. Check back soon, or ask your coach.</p>
+    </section>
+
+    <!-- Step 1 -->
+    <section class="card step" id="step1">
+      <div class="progress"><div class="on"></div><div></div><div></div></div>
+      <div class="stepno">Step 1 of 3</div>
+      <h1>Sign your trading card</h1>
+      <p class="lede">Your signature gets printed on your GCU Esports trading card. It takes about a minute.</p>
+      <form id="infoForm" novalidate>
+        <div class="two">
+          <label class="field">First name
+            <input id="first" name="first" type="text" autocomplete="given-name" maxlength="40" required>
+          </label>
+          <label class="field">Last name
+            <input id="last" name="last" type="text" autocomplete="family-name" maxlength="40" required>
+          </label>
+        </div>
+        <label class="field">Gamertag
+          <input id="tag" name="tag" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" required>
+        </label>
+        <label class="field">Team
+          <select id="team" name="team" required>
+            <option value="">Choose your team</option>
+          </select>
+        </label>
+        <div class="msg err" id="err1" hidden role="alert"></div>
+        <div class="row end">
+          <span></span>
+          <button class="btn" type="submit">Next</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card step" id="step2" hidden>
+      <div class="progress"><div class="on"></div><div class="on"></div><div></div></div>
+      <div class="stepno">Step 2 of 3</div>
+      <h1>Make it look good</h1>
+      <p class="lede">Your card is small, so a signature that looks fine full size can turn into a smudge. Here's what prints well.</p>
+
+      <div class="examples">
+        <div class="excol do">
+          <h3>Do this</h3>
+          <figure class="ex">
+            <div class="exbox">
+              <svg viewBox="0 0 200 100" aria-hidden="true">
+                <text x="100" y="68" text-anchor="middle" font-family="'Sig Clean', cursive" font-size="58" transform="rotate(-5 100 50)">Sam Carter</text>
+              </svg>
+            </div>
+            <div class="cap">Big, smooth, fills the box</div>
+          </figure>
+          <figure class="ex">
+            <div class="exbox">
+              <svg viewBox="0 0 200 100" aria-hidden="true">
+                <text x="100" y="62" text-anchor="middle" font-family="'Sig Marker', cursive" font-weight="700" font-size="40" transform="rotate(-4 100 50)">ThunderLope</text>
+                <path d="M34 76 C 80 68, 130 66, 172 60" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="cap">Your gamertag works</div>
+          </figure>
+          <figure class="ex">
+            <div class="exbox">
+              <svg viewBox="0 0 200 100" aria-hidden="true">
+                <text x="100" y="70" text-anchor="middle" font-family="'Sig Clean', cursive" font-size="72" transform="rotate(-6 100 50)">S. Carter</text>
+              </svg>
+            </div>
+            <div class="cap">Short and bold is fine</div>
+          </figure>
+        </div>
+        <div class="excol dont">
+          <h3>Not this</h3>
+          <figure class="ex">
+            <div class="exbox">
+              <svg viewBox="0 0 200 100" aria-hidden="true">
+                <text x="14" y="88" font-family="'Sig Clean', cursive" font-size="15">Sam Carter</text>
+              </svg>
+            </div>
+            <div class="cap">Too small to read</div>
+          </figure>
+          <figure class="ex">
+            <div class="exbox">
+              <svg viewBox="0 0 200 100" aria-hidden="true">
+                <text x="100" y="60" text-anchor="middle" font-family="'Sig Messy', cursive" font-size="40">Sam Carter</text>
+                <text x="104" y="64" text-anchor="middle" font-family="'Sig Messy', cursive" font-size="40" transform="rotate(3 100 50)">Sam Carter</text>
+                <path d="M30 40 L52 66 L60 38 L82 70 L92 36 L112 68 L124 40 L142 66 L152 38 L170 64" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M26 58 C 60 44, 90 72, 120 52 S 160 46, 176 60" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="cap">Traced over and scribbled</div>
+          </figure>
+          <figure class="ex">
+            <div class="exbox">
+              <svg viewBox="0 0 200 100" aria-hidden="true">
+                <text x="62" y="92" font-family="'Sig Clean', cursive" font-size="96" transform="rotate(-4 100 50)">Sam Carter</text>
+              </svg>
+            </div>
+            <div class="cap">Runs off the edge</div>
+          </figure>
+        </div>
+      </div>
+
+      <ul class="tips">
+        <li><b>Sign large.</b> Use most of the box. Small signatures get thick and blurry when we size them up.</li>
+        <li><b>One smooth stroke.</b> Go at your normal speed and don't trace back over it.</li>
+        <li><b>Gamertag is fine.</b> Sign your name, your gamertag or your initials, whichever you'd put on a jersey.</li>
+        <li><b>Keep it readable at card size.</b> You'll see a live preview on a card while you sign.</li>
+      </ul>
+
+      <div class="row end">
+        <button class="btn ghost" type="button" id="back2">Back</button>
+        <button class="btn" type="button" id="next2">I'm ready to sign</button>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card step" id="step3" hidden>
+      <div class="progress"><div class="on"></div><div class="on"></div><div class="on"></div></div>
+      <div class="stepno">Step 3 of 3</div>
+      <h1>Sign in the box</h1>
+      <p class="small" style="margin-bottom:0">Use your finger, a stylus or your mouse. On a phone, turning it sideways gives you more room.</p>
+
+      <div class="padwrap">
+        <canvas id="pad" tabindex="0" aria-label="Signature box. Draw your signature here."></canvas>
+        <div class="padhint" id="padhint">Sign here</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost sm" type="button" id="undo" disabled>Undo last stroke</button>
+        <button class="btn ghost sm" type="button" id="clear" disabled>Clear and redo</button>
+      </div>
+      <div class="msg hint" id="sizehint" hidden>That's on the small side. Clear it and use more of the box so it prints clean.</div>
+
+      <div class="previewrow">
+        <div class="tcard" aria-hidden="true">
+          <div class="tc-top"><span>GCU ESPORTS</span><span>26-27</span></div>
+          <div class="tc-fig"></div>
+          <div class="tc-name" data-tag>Gamertag</div>
+          <div class="tc-team" data-team>Team</div>
+          <div class="tc-sig"><canvas id="preview"></canvas></div>
+        </div>
+        <div>
+          <h3>Card size preview</h3>
+          <p class="small" style="margin:4px 0 0">This is about how big your signature prints. If you can't read it here, clear it and go bigger. The card design is a placeholder.</p>
+        </div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="agree">
+        <span>I agree that my signature will be printed on GCU Esports trading cards.</span>
+      </label>
+
+      <div class="msg err" id="err3" hidden role="alert"></div>
+      <div class="row end">
+        <button class="btn ghost" type="button" id="back3">Back</button>
+        <button class="btn" type="button" id="submit" disabled>Submit my signature</button>
+      </div>
+    </section>
+
+    <!-- Done -->
+    <section class="card done" id="done" hidden>
+      <div class="tick">&#10003;</div>
+      <h1>You're signed</h1>
+      <p class="lede" id="doneline">Thanks. Your signature is in.</p>
+      <div class="tcard" aria-hidden="true">
+        <div class="tc-top"><span>GCU ESPORTS</span><span>26-27</span></div>
+        <div class="tc-fig"></div>
+        <div class="tc-name" data-tag>Gamertag</div>
+        <div class="tc-team" data-team>Team</div>
+        <div class="tc-sig"><canvas id="preview2"></canvas></div>
+      </div>
+      <p class="small">Not happy with it? Sign again and we'll use your newest one.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn ghost" type="button" id="again">Sign again</button>
+      </div>
+    </section>
+
+    <p class="foot">Lopes Up.</p>
+  </main>
+
+  <script src="assets/config.js?v=3"></script>
+  <script src="assets/sign.js?v=3"></script>
+</body>
+</html>
