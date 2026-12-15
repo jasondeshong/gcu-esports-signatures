@@ -150,6 +150,26 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Not found." }, 404);
     }
 
+    // Temporary: a test feed with no student data, used once to check the SharePoint flow.
+    if (req.method === "GET" && (path === "/flowtest" || path === "/flowtest/png")) {
+      if (path === "/flowtest/png") {
+        const bin = atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "no-store" } });
+      }
+      const at = await getSetting("flowtest_at");
+      const item = at
+        ? "<item><title>Flow Test</title><link>" + xml(PUBLIC_BASE + "/flowtest/png") + "</link>" +
+          '<guid isPermaLink="false">flowtest-' + xml(at) + "</guid><pubDate>" + new Date(at).toUTCString() + "</pubDate>" +
+          "<description>Test item</description></item>"
+        : "";
+      const body = '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>' +
+        "<title>GCU Esports signature flow test</title><link>" + xml(PUBLIC_BASE) + "</link>" +
+        "<description>Test feed</description>" + item + "</channel></rss>";
+      return new Response(body, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+
     // First-time setup: creates the private staff key. Works once.
     if (req.method === "POST" && path === "/staff/claim") {
       const key = newKey();
@@ -213,6 +233,18 @@ Deno.serve(async (req: Request) => {
         if (!UUID.test(body.id || "")) return json({ error: "Not found." }, 404);
         await sql`delete from gcu_signatures.submissions where id = ${body.id}`;
         return json({ ok: true });
+      }
+
+      // The private feed address for the SharePoint flow. Made on first ask; reset replaces it.
+      if (req.method === "POST" && path === "/staff/feed") {
+        const body = await req.json().catch(() => ({}));
+        if (body.reset === true) {
+          await sql`insert into gcu_signatures.settings (key, value) values ('feed_key', ${newKey()})
+                    on conflict (key) do update set value = excluded.value, updated_at = now()`;
+        } else {
+          await sql`insert into gcu_signatures.settings (key, value) values ('feed_key', ${newKey()}) on conflict (key) do nothing`;
+        }
+        return json({ url: PUBLIC_BASE + "/feed/" + (await getSetting("feed_key")) });
       }
 
       // Replaces the staff key. The old staff link stops working.

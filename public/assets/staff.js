@@ -441,6 +441,15 @@
     b.addEventListener("click", function () { copy(b.getAttribute("data-copy") === "staff" ? staffUrl() : base, b); });
   });
 
+  $("feedShow").addEventListener("click", function () {
+    $("feedShow").disabled = true;
+    api("/staff/feed", { method: "POST", body: {} }).then(function (j) {
+      $("feedLink").value = j.url; $("feedLink").hidden = false;
+      $("feedCopy").hidden = false; $("feedShow").hidden = true;
+    }).catch(function (e) { $("feedShow").disabled = false; msg($("dashErr"), e.message); });
+  });
+  $("feedCopy").addEventListener("click", function () { copy($("feedLink").value, $("feedCopy")); });
+
   var resetBtn = $("reset"), resetTimer = 0;
   resetBtn.addEventListener("click", function () {
     if (!resetBtn.classList.contains("armed")) {

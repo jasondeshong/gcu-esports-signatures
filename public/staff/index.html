@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#522398">
   <title>Staff: GCU Esports trading card signatures</title>
-  <link rel="stylesheet" href="../assets/app.css?v=4">
+  <link rel="stylesheet" href="../assets/app.css?v=5">
 </head>
 <body>
   <header class="top">
@@ -72,6 +72,16 @@
       </section>
 
       <section class="card">
+        <h2>Copies in SharePoint</h2>
+        <p class="small">A Power Automate flow on Jay's account copies each new signature into the Signatures folder in the card folder. The flow reads the private feed address below. Anyone who has this address can see the signatures, so it only belongs in that flow.</p>
+        <input class="linkbox" id="feedLink" type="text" readonly hidden>
+        <div class="row">
+          <button class="btn ghost sm" type="button" id="feedShow">Show feed address</button>
+          <button class="btn ghost sm" type="button" id="feedCopy" hidden>Copy feed address</button>
+        </div>
+      </section>
+
+      <section class="card">
         <h2>Staff access</h2>
         <p class="small">This device remembers the staff link. To open this page on another device or share it with other staff, copy the staff link. If the link ever gets out, reset it: the old one stops working and you get a new one to share.</p>
         <div class="row">
@@ -83,7 +93,7 @@
     </div>
   </main>
 
-  <script src="../assets/config.js?v=4"></script>
-  <script src="../assets/staff.js?v=4"></script>
+  <script src="../assets/config.js?v=5"></script>
+  <script src="../assets/staff.js?v=5"></script>
 </body>
 </html>
