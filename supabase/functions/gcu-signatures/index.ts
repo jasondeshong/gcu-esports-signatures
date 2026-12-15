@@ -125,9 +125,12 @@ Deno.serve(async (req: Request) => {
       const got = parts[2] || "";
       if (!want || got.length < 20 || got !== want) return json({ error: "Not found." }, 404);
       if (parts.length === 3) {
+        // Only the newest signature per team and gamertag, so a redo replaces the older file.
         const rows = await sql`
-          select id, first_name, last_name, gamertag, team, created_at
-          from gcu_signatures.submissions order by created_at desc limit 200`;
+          select * from (
+            select distinct on (team, lower(gamertag)) id, first_name, last_name, gamertag, team, created_at
+            from gcu_signatures.submissions order by team, lower(gamertag), created_at desc
+          ) s order by created_at desc limit 200`;
         const items = rows.map((r) =>
           "<item><title>" + xml(fileStem(r.team, r.gamertag)) + "</title>" +
           "<link>" + xml(PUBLIC_BASE + "/feed/" + want + "/png/" + r.id + ".png") + "</link>" +
@@ -150,7 +153,8 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Not found." }, 404);
     }
 
-    // Temporary: a test feed with no student data, used once to check the SharePoint flow.
+    // A feed for checking the SharePoint flow, with no student data. It is empty unless a test item
+    // is switched on in settings. The flow points here until the private feed address is pasted into it.
     if (req.method === "GET" && (path === "/flowtest" || path === "/flowtest/png")) {
       if (path === "/flowtest/png") {
         const bin = atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
@@ -159,8 +163,9 @@ Deno.serve(async (req: Request) => {
         return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "no-store" } });
       }
       const at = await getSetting("flowtest_at");
+      const title = (await getSetting("flowtest_title")) || "Flow Test";
       const item = at
-        ? "<item><title>Flow Test</title><link>" + xml(PUBLIC_BASE + "/flowtest/png") + "</link>" +
+        ? "<item><title>" + xml(title) + "</title><link>" + xml(PUBLIC_BASE + "/flowtest/png") + "</link>" +
           '<guid isPermaLink="false">flowtest-' + xml(at) + "</guid><pubDate>" + new Date(at).toUTCString() + "</pubDate>" +
           "<description>Test item</description></item>"
         : "";
