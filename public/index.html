@@ -8,7 +8,7 @@
   <title>GCU Esports trading card signatures</title>
   <link rel="preload" href="assets/fonts/mrs-saint-delafield.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/caveat-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/app.css?v=6">
+  <link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
   <header class="top">
@@ -58,7 +58,7 @@
       <div class="progress"><div class="on"></div><div class="on"></div><div></div></div>
       <div class="stepno">Step 2 of 3</div>
       <h1>Make it look good</h1>
-      <p class="lede">Your card is small, so a signature that looks fine full size can turn into a smudge. Here's what prints well.</p>
+      <p class="lede">Your card is small, so a signature that looks fine full size can turn into a smudge. Here's what prints well, on screen or on paper.</p>
 
       <div class="examples">
         <div class="excol do">
@@ -138,18 +138,37 @@
     <section class="card step" id="step3" hidden>
       <div class="progress"><div class="on"></div><div class="on"></div><div class="on"></div></div>
       <div class="stepno">Step 3 of 3</div>
-      <h1>Sign in the box</h1>
-      <p class="small" style="margin-bottom:0">Use your finger, a stylus or your mouse. On a phone, turning it sideways gives you more room.</p>
+      <h1>Sign your card</h1>
+      <div class="modes" role="group" aria-label="How do you want to sign?">
+        <button class="mode on" type="button" id="modeDraw" aria-pressed="true">Sign on screen</button>
+        <button class="mode" type="button" id="modePhoto" aria-pressed="false">Upload a photo</button>
+      </div>
 
-      <div class="padwrap">
-        <canvas id="pad" tabindex="0" aria-label="Signature box. Draw your signature here."></canvas>
-        <div class="padhint" id="padhint">Sign here</div>
+      <div id="drawBox">
+        <p class="small" style="margin-bottom:0">Use your finger, a stylus or your mouse. On a phone, turning it sideways gives you more room.</p>
+        <div class="padwrap">
+          <canvas id="pad" tabindex="0" aria-label="Signature box. Draw your signature here."></canvas>
+          <div class="padhint" id="padhint">Sign here</div>
+        </div>
+        <div class="row">
+          <button class="btn ghost sm" type="button" id="undo" disabled>Undo last stroke</button>
+          <button class="btn ghost sm" type="button" id="clear" disabled>Clear and redo</button>
+        </div>
+        <div class="msg hint" id="sizehint" hidden>That's on the small side. Clear it and use more of the box so it prints clean.</div>
       </div>
-      <div class="row">
-        <button class="btn ghost sm" type="button" id="undo" disabled>Undo last stroke</button>
-        <button class="btn ghost sm" type="button" id="clear" disabled>Clear and redo</button>
+
+      <div id="photoBox" hidden>
+        <p class="small" style="margin-bottom:0">Write your signature with a black marker on plain white paper. Take a clear photo that's mostly paper, then choose it here. The page cuts out the paper for you.</p>
+        <div class="padwrap">
+          <canvas id="photoPrev" class="photoprev" aria-label="Your signature from the photo"></canvas>
+          <div class="padhint" id="photohint">Your signature shows here</div>
+        </div>
+        <div class="row">
+          <label class="btn ghost sm filebtn" id="photoPick"><span id="photoPickText">Choose a photo</span><input id="photoFile" type="file" accept="image/*"></label>
+          <label class="ink" id="inkWrap" hidden>Fainter<input type="range" id="photoInk" min="0" max="100" value="50" aria-label="How much ink to pick up">Bolder</label>
+        </div>
+        <div class="msg hint" id="photoMsg" hidden></div>
       </div>
-      <div class="msg hint" id="sizehint" hidden>That's on the small side. Clear it and use more of the box so it prints clean.</div>
 
       <div class="previewrow">
         <div class="tcard" aria-hidden="true">
@@ -198,7 +217,8 @@
     <p class="foot">Lopes Up.</p>
   </main>
 
-  <script src="assets/config.js?v=6"></script>
-  <script src="assets/sign.js?v=6"></script>
+  <script src="assets/config.js?v=7"></script>
+  <script src="assets/photo.js?v=7"></script>
+  <script src="assets/sign.js?v=7"></script>
 </body>
 </html>

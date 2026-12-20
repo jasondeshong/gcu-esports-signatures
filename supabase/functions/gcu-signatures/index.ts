@@ -4,7 +4,7 @@ import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 2, idle_timeout: 20 });
 
-const TEAMS = ["VALORANT", "Team Lavender", "Overwatch", "League of Legends", "Marvel Rivals"];
+const TEAMS = ["VALORANT", "Team Lavender", "Overwatch", "League of Legends", "Marvel Rivals", "Rocket League", "Staff"];
 const MAX_TOTAL = 1000; // hard ceiling on stored signatures
 const MAX_PER_10_MIN = 80; // slows down anyone spamming the form
 
@@ -178,9 +178,12 @@ Deno.serve(async (req: Request) => {
     // First-time setup: creates the private staff key. Works once.
     if (req.method === "POST" && path === "/staff/claim") {
       const key = newKey();
+      // An empty value means staff access was cleared, so it can be set up again.
       const done = await sql`
         insert into gcu_signatures.settings (key, value) values ('staff_key_hash', ${await sha256(key)})
-        on conflict (key) do nothing returning key`;
+        on conflict (key) do update set value = excluded.value, updated_at = now()
+          where gcu_signatures.settings.value = ''
+        returning key`;
       if (!done.length) return json({ error: "Staff access is already set up." }, 409);
       return json({ key });
     }
@@ -196,6 +199,26 @@ Deno.serve(async (req: Request) => {
           select id, team, first_name, last_name, gamertag, signed_elsewhere
           from gcu_signatures.roster order by team, sort, created_at`;
         return json({ entries: rows, roster });
+      }
+
+      // Staff add a signature from a photo (collected on paper or through Tessa's form).
+      // The staff page has already turned the photo into the same PNG a student would submit.
+      if (req.method === "POST" && path === "/staff/add") {
+        const body = await req.json().catch(() => null);
+        if (!body) return json({ error: "Something went wrong. Reload the page and try again." }, 400);
+        const first = clean(body.first_name, 40), last = clean(body.last_name, 40), tag = clean(body.gamertag, 32);
+        const team = typeof body.team === "string" ? body.team : "";
+        if (!first || !last || !tag) return json({ error: "First name, last name and gamertag are all needed." }, 400);
+        if (!TEAMS.includes(team)) return json({ error: "Choose a team." }, 400);
+        const png = decodePng(body.png_base64);
+        if (!png) return json({ error: "The cut-out didn't come through. Choose the photo again." }, 400);
+        const [c] = await sql`select count(*)::int as total from gcu_signatures.submissions`;
+        if (c.total >= MAX_TOTAL) return json({ error: "This page is full." }, 503);
+        const [row] = await sql`
+          insert into gcu_signatures.submissions (first_name, last_name, gamertag, team, png, png_width, png_height)
+          values (${first}, ${last}, ${tag}, ${team}, ${png.bytes}, ${png.width}, ${png.height})
+          returning id, created_at`;
+        return json({ ok: true, id: row.id, created_at: row.created_at });
       }
 
       // The team lists behind "still to sign".

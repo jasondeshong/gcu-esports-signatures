@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#522398">
   <title>Staff: GCU Esports trading card signatures</title>
-  <link rel="stylesheet" href="../assets/app.css?v=6">
+  <link rel="stylesheet" href="../assets/app.css?v=7">
 </head>
 <body>
   <header class="top">
@@ -65,6 +65,14 @@
       </section>
 
       <section class="card">
+        <h2>Add signatures from photos</h2>
+        <p class="small">For signatures collected on paper or through Tessa's form. Choose the photos (black marker on white paper), check each cut-out, pick the player and save. Each one becomes black ink on a clear background, gets its file name and counts as signed, the same as one signed on the page.</p>
+        <label class="btn ghost sm filebtn"><span>Choose photos</span><input id="impFiles" type="file" accept="image/*" multiple></label>
+        <div class="msg err" id="impErr" hidden role="alert"></div>
+        <div id="impList"></div>
+      </section>
+
+      <section class="card">
         <h2>Share with students</h2>
         <p class="small">Students open this link on a phone or laptop. No account needed.</p>
         <input class="linkbox" id="studentLink" type="text" readonly>
@@ -93,7 +101,8 @@
     </div>
   </main>
 
-  <script src="../assets/config.js?v=6"></script>
-  <script src="../assets/staff.js?v=6"></script>
+  <script src="../assets/config.js?v=7"></script>
+  <script src="../assets/photo.js?v=7"></script>
+  <script src="../assets/staff.js?v=7"></script>
 </body>
 </html>

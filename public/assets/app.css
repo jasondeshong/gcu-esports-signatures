@@ -197,7 +197,7 @@ figure { margin: 0; }
   .tcard { width: 180px; }
   .tcard .tc-name { font-size: 15px; }
   .tcard .tc-top, .tcard .tc-team { font-size: 8px; }
-  .stats { grid-template-columns: repeat(6, 1fr); }
+  .stats { grid-template-columns: repeat(4, 1fr); }
   .entry { grid-template-columns: 140px 1fr auto; }
   .thumb { width: 140px; height: 70px; }
   .entry .acts { grid-column: auto; }
@@ -218,3 +218,24 @@ figure { margin: 0; }
 .addp summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--purple); }
 .addrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .addrow input { flex: 1 1 130px; min-width: 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 8px; font: inherit; }
+
+/* two ways to sign, and photos of signatures */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 10px 0 12px; border: 2px solid var(--purple); border-radius: 10px; overflow: hidden; }
+.mode { font: inherit; font-weight: 800; min-height: 46px; padding: 8px 10px; border: 0; background: var(--white); color: var(--purple); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mode.on { background: var(--purple); color: var(--white); }
+.mode:focus-visible { outline: 3px solid var(--black); outline-offset: -3px; }
+.photoprev { display: block; width: 100%; aspect-ratio: 2 / 1; background: var(--white); border: 3px solid var(--purple); border-radius: 12px; }
+.filebtn { position: relative; overflow: hidden; }
+.filebtn input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.filebtn:focus-within { outline: 3px solid var(--black); outline-offset: 2px; }
+.ink { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--grey); }
+.ink input { width: 130px; accent-color: var(--purple); }
+.imp { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.imp .thumb.big { width: 100%; max-width: 320px; height: auto; aspect-ratio: 2 / 1; }
+.imp .thumb.big canvas { width: 100%; height: 100%; display: block; }
+.impname { font-weight: 800; font-size: 15px; overflow-wrap: anywhere; }
+.impbody > * { margin-bottom: 8px; }
+.impsel, .addrow select { font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 8px; background: var(--white); max-width: 100%; }
+.addrow select { flex: 1 1 130px; min-width: 0; }
+.imp .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (min-width: 640px) { .imp { grid-template-columns: 320px 1fr; } }

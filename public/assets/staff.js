@@ -208,7 +208,7 @@
         sec.appendChild(el("div", "empty", "Everyone on this team's list has signed."));
       }
       if (list.length) {
-        sec.appendChild(el("h3", "sub", "Signed on this page (" + n + ")"));
+        sec.appendChild(el("h3", "sub", "Signed (" + n + ")"));
         list.forEach(function (e) { sec.appendChild(row(e)); });
       } else if (!team.length) {
         sec.appendChild(el("div", "empty", "Nobody from this team has signed yet."));
@@ -337,6 +337,112 @@
   }
   function loadThumbs() {
     return pool(entries.slice(), 4, function (e) { return getBlob(e.id).then(function () { setThumb(e.id); }); });
+  }
+
+  // ---------- add signatures from photos ----------
+  // Photos of marker signatures (from paper or from Tessa's form) become the same PNG a student would submit.
+  var imports = [];
+  function toBase64(buf) {
+    var bytes = new Uint8Array(buf), out = "", step = 0x8000;
+    for (var i = 0; i < bytes.length; i += step) out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    return btoa(out);
+  }
+  // Players without a signature on this page yet, for the "Player" list.
+  function unsigned() { return roster.filter(function (r) { return !r.entry; }); }
+  // Form uploads carry the uploader's name in the file name, so try to match it to a player.
+  function guess(fileName) {
+    var n = norm(fileName.replace(/\.[a-z0-9]+$/i, ""));
+    var list = unsigned();
+    return list.filter(function (r) { return r.first_name && r.last_name && n.indexOf(norm(r.first_name + r.last_name)) >= 0; })[0]
+      || list.filter(function (r) { return norm(r.gamertag).length >= 4 && n.indexOf(norm(r.gamertag)) >= 0; })[0] || null;
+  }
+  $("impFiles").addEventListener("change", function () {
+    var files = Array.prototype.slice.call($("impFiles").files || []);
+    $("impFiles").value = "";
+    msg($("impErr"), "");
+    files.slice(0, 60).forEach(addImport);
+    if (files.length > 60) msg($("impErr"), "Only the first 60 photos were added. Save those, then choose the rest.");
+  });
+  function addImport(file) {
+    var it = { file: file, src: null, out: null };
+    var box = el("div", "imp");
+    var th = el("div", "thumb big"); var cv = document.createElement("canvas"); th.appendChild(cv); box.appendChild(th);
+    var body = el("div", "impbody");
+    body.appendChild(el("div", "impname", file.name));
+    var note = el("div", "small", "Reading the photo..."); body.appendChild(note);
+    var ink = el("label", "ink"); ink.appendChild(document.createTextNode("Fainter"));
+    var range = el("input"); range.type = "range"; range.min = 0; range.max = 100; range.value = 50; range.setAttribute("aria-label", "How much ink to pick up");
+    ink.appendChild(range); ink.appendChild(document.createTextNode("Bolder")); ink.hidden = true; body.appendChild(ink);
+
+    var pick = el("select", "impsel"); pick.setAttribute("aria-label", "Player");
+    var f = el("div", "addrow");
+    var first = el("input"), last = el("input"), tag = el("input"), team = el("select");
+    [[first, "First name", 40], [last, "Last name", 40], [tag, "Gamertag", 32]].forEach(function (x) {
+      x[0].type = "text"; x[0].placeholder = x[1]; x[0].setAttribute("aria-label", x[1]); x[0].maxLength = x[2]; x[0].autocomplete = "off"; f.appendChild(x[0]);
+    });
+    team.setAttribute("aria-label", "Team");
+    var o0 = el("option", null, "Team"); o0.value = ""; team.appendChild(o0);
+    cfg.teams.forEach(function (t) { var o = el("option", null, t); o.value = t; team.appendChild(o); });
+    f.appendChild(team);
+    function fillPick() {
+      pick.textContent = "";
+      var o = el("option", null, "Pick the player"); o.value = ""; pick.appendChild(o);
+      cfg.teams.forEach(function (t) {
+        var rows = unsigned().filter(function (r) { return r.team === t; });
+        if (!rows.length) return;
+        var g = document.createElement("optgroup"); g.label = t;
+        rows.forEach(function (r) { var op = el("option", null, who(r)); op.value = r.id; g.appendChild(op); });
+        pick.appendChild(g);
+      });
+      var other = el("option", null, "Someone not on the lists"); other.value = "other"; pick.appendChild(other);
+    }
+    function usePlayer(r) {
+      if (!r) return;
+      first.value = r.first_name || ""; last.value = r.last_name || ""; tag.value = r.gamertag || ""; team.value = r.team;
+    }
+    fillPick();
+    var g = guess(file.name);
+    if (g) { pick.value = g.id; usePlayer(g); }
+    pick.addEventListener("change", function () {
+      usePlayer(roster.filter(function (r) { return r.id === pick.value; })[0]);
+    });
+    body.appendChild(pick); body.appendChild(f);
+
+    var acts = el("div", "acts");
+    var save = el("button", "btn sm", "Save signature"); save.type = "button"; save.disabled = true;
+    var skip = el("button", "btn ghost sm", "Skip"); skip.type = "button";
+    acts.appendChild(save); acts.appendChild(skip); body.appendChild(acts);
+    var err = el("div", "msg err"); err.hidden = true; body.appendChild(err);
+    box.appendChild(body);
+    $("impList").appendChild(box);
+    imports.push(it);
+
+    function render() {
+      it.out = it.src ? it.src.render(range.value / 100) : null;
+      window.SigPhoto.fit(cv, it.out);
+      note.textContent = it.out ? "Check the cut-out, then save." : "Couldn't find a signature in this photo. Move the slider, or retake it with a black marker on plain white paper.";
+      save.disabled = !it.out;
+    }
+    window.SigPhoto.load(file).then(function (src) { it.src = src; ink.hidden = false; render(); })
+      .catch(function (e) { note.textContent = (e && e.message) || "Couldn't read this photo."; });
+    var timer = 0;
+    range.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(render, 120); });
+    skip.addEventListener("click", function () { box.remove(); imports.splice(imports.indexOf(it), 1); });
+    save.addEventListener("click", function () {
+      msg(err, "");
+      if (!first.value.trim() || !last.value.trim() || !tag.value.trim() || !team.value) { msg(err, "First name, last name, gamertag and team are all needed."); return; }
+      if (!it.out) return;
+      save.disabled = true; save.textContent = "Saving...";
+      window.SigPhoto.toPng(it.out).then(function (blob) { return blob.arrayBuffer(); }).then(function (buf) {
+        return api("/staff/add", { method: "POST", body: { first_name: first.value, last_name: last.value, gamertag: tag.value, team: team.value, png_base64: toBase64(buf) } });
+      }).then(function () {
+        box.remove(); imports.splice(imports.indexOf(it), 1);
+        return load(false);
+      }).catch(function (e) {
+        save.disabled = false; save.textContent = "Save signature";
+        msg(err, e.message || "Couldn't save it. Try again.");
+      });
+    });
   }
 
   // ---------- downloads ----------

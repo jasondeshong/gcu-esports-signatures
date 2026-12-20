@@ -20,7 +20,7 @@
   function show(id) {
     steps.forEach(function (s) { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
-    if (id === "step3") { requestAnimationFrame(function () { sizePad(); drawPreview($("preview")); }); }
+    if (id === "step3") { requestAnimationFrame(function () { sizePad(); drawPhoto(); drawPreview($("preview")); }); }
     if (id === "done") { requestAnimationFrame(function () { drawPreview($("preview2")); }); }
   }
 
@@ -47,7 +47,7 @@
   $("next2").addEventListener("click", function () { show("step3"); });
   $("back3").addEventListener("click", function () { show("step2"); });
   $("again").addEventListener("click", function () {
-    strokes = []; $("agree").checked = false; refresh(); show("step3");
+    strokes = []; clearPhoto(); $("agree").checked = false; refresh(); show("step3");
   });
 
   // ---------- signature pad ----------
@@ -59,6 +59,10 @@
   var padW = 0, padH = 0;
   var BASE = 0.0115; // pen width as a fraction of pad width
   var INK = "#000000";
+
+  // Two ways to sign: draw on screen, or upload a photo of a marker signature on paper.
+  var mode = "draw";
+  var photoSrc = null, photoOut = null;
 
   function sizePad() {
     var r = pad.getBoundingClientRect();
@@ -142,6 +146,7 @@
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     var c = cv.getContext("2d");
     c.clearRect(0, 0, cv.width, cv.height);
+    if (mode === "photo") { window.SigPhoto.fit(cv, photoOut); return; }
     if (!strokes.length) return;
     var b = bounds(strokes);
     var m = cv.height * 0.1;
@@ -170,12 +175,13 @@
       raf = 0;
       drawPad();
       drawPreview($("preview"));
-      var has = strokes.length > 0;
-      $("padhint").hidden = has;
-      $("undo").disabled = !has; $("clear").disabled = !has;
+      var drawn = strokes.length > 0;
+      $("padhint").hidden = drawn;
+      $("undo").disabled = !drawn; $("clear").disabled = !drawn;
       var small = false;
-      if (has && !active) { var b = bounds(strokes); small = b.w < 0.45 && b.h < 0.2; }
+      if (drawn && !active) { var b = bounds(strokes); small = b.w < 0.45 && b.h < 0.2; }
       $("sizehint").hidden = !small;
+      var has = mode === "photo" ? !!photoOut : drawn;
       $("submit").disabled = !(has && $("agree").checked);
     });
   }
@@ -223,7 +229,54 @@
   $("undo").addEventListener("click", function () { strokes.pop(); refresh(); });
   $("clear").addEventListener("click", function () { strokes = []; refresh(); });
   $("agree").addEventListener("change", refresh);
-  window.addEventListener("resize", function () { if (!$("step3").hidden) { sizePad(); drawPreview($("preview")); } });
+  window.addEventListener("resize", function () { if (!$("step3").hidden) { sizePad(); drawPhoto(); drawPreview($("preview")); } });
+
+  // ---------- photo of a signature on paper ----------
+  function drawPhoto() {
+    if (mode !== "photo") return;
+    window.SigPhoto.fit($("photoPrev"), photoOut);
+    $("photohint").hidden = !!photoOut;
+  }
+  function clearPhoto() {
+    photoSrc = null; photoOut = null;
+    $("photoFile").value = ""; $("photoInk").value = 50;
+    $("inkWrap").hidden = true; $("photoPickText").textContent = "Choose a photo";
+    showErr($("photoMsg"), "");
+  }
+  function renderPhoto() {
+    if (!photoSrc) return;
+    photoOut = photoSrc.render($("photoInk").value / 100);
+    showErr($("photoMsg"), photoOut ? "" : "Couldn't find a signature in that photo. Use a black marker on plain white paper, fill the photo with the paper and try again.");
+    drawPhoto(); refresh();
+  }
+  function setMode(m) {
+    mode = m;
+    $("modeDraw").classList.toggle("on", m === "draw"); $("modeDraw").setAttribute("aria-pressed", m === "draw");
+    $("modePhoto").classList.toggle("on", m === "photo"); $("modePhoto").setAttribute("aria-pressed", m === "photo");
+    $("drawBox").hidden = m !== "draw"; $("photoBox").hidden = m !== "photo";
+    showErr($("err3"), "");
+    requestAnimationFrame(function () { if (m === "draw") sizePad(); else drawPhoto(); refresh(); });
+  }
+  $("modeDraw").addEventListener("click", function () { setMode("draw"); });
+  $("modePhoto").addEventListener("click", function () { setMode("photo"); });
+  $("photoFile").addEventListener("change", function () {
+    var f = $("photoFile").files && $("photoFile").files[0];
+    if (!f) return;
+    photoSrc = null; photoOut = null;
+    showErr($("photoMsg"), "Reading your photo...");
+    drawPhoto(); refresh();
+    window.SigPhoto.load(f).then(function (src) {
+      photoSrc = src;
+      $("inkWrap").hidden = false; $("photoPickText").textContent = "Choose another photo";
+      renderPhoto();
+    }).catch(function (err) {
+      showErr($("photoMsg"), (err && err.message) || "Couldn't read that photo. Try another one.");
+    });
+  });
+  var inkTimer = 0;
+  $("photoInk").addEventListener("input", function () {
+    clearTimeout(inkTimer); inkTimer = setTimeout(renderPhoto, 120);
+  });
 
   // ---------- submit ----------
   function toBase64(buf) {
@@ -235,19 +288,21 @@
   var sending = false;
   $("submit").addEventListener("click", function () {
     if (sending) return;
-    var b = bounds(strokes);
-    if (!strokes.length || b.len < 0.25 || (b.w < 0.15 && b.h < 0.1)) {
-      showErr($("err3"), "That's too small to print. Clear it and sign larger.");
-      return;
+    if (mode === "photo") {
+      if (!photoOut) { showErr($("err3"), "Choose a photo of your signature first."); return; }
+    } else {
+      var b = bounds(strokes);
+      if (!strokes.length || b.len < 0.25 || (b.w < 0.15 && b.h < 0.1)) {
+        showErr($("err3"), "That's too small to print. Clear it and sign larger.");
+        return;
+      }
     }
     if (!$("agree").checked) { showErr($("err3"), "Tick the box to agree before you submit."); return; }
     sending = true;
     var btn = $("submit"); btn.disabled = true; btn.textContent = "Sending...";
     showErr($("err3"), "");
-    var cv = exportCanvas();
-    cv.toBlob(function (blob) {
-      if (!blob) { fail("Your browser couldn't save the signature. Try another browser."); return; }
-      blob.arrayBuffer().then(function (buf) {
+    window.SigPhoto.toPng(mode === "photo" ? photoOut : exportCanvas()).then(function (blob) {
+      return blob.arrayBuffer().then(function (buf) {
         return fetch(cfg.api + "/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -263,10 +318,10 @@
           $("doneline").textContent = "Thanks, " + info.first + ". Your signature is in for " + info.team + ".";
           show("done");
         });
-      }).catch(function (err) {
-        fail(err && err.message && !/fetch|network/i.test(err.message) ? err.message : "Couldn't send it. Check your connection and try again.");
       });
-    }, "image/png");
+    }).catch(function (err) {
+      fail(err && err.message && !/fetch|network/i.test(err.message) ? err.message : "Couldn't send it. Check your connection and try again.");
+    });
     function fail(text) {
       sending = false; btn.textContent = "Submit my signature"; btn.disabled = false;
       showErr($("err3"), text);
